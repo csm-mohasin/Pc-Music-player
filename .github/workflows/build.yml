@@ -28,7 +28,7 @@ jobs:
       - name: Compile
         run: |
           mkdir out
-          g++ -O2 -s -municode -mwindows -static -Impv/include main.cpp -Lmpv -lmpv -lcomdlg32 -lshell32 -luser32 -lgdi32 -o out/CSMPlayer.exe
+          g++ -O2 -s -municode -mwindows -static -Impv/include main.cpp mpv/libmpv.dll.a -lcomdlg32 -lshell32 -luser32 -lgdi32 -o out/CSMPlayer.exe
           cp "$(find mpv -name 'libmpv*.dll' | head -1)" out/
           cp /mingw64/bin/libvulkan-1.dll out/vulkan-1.dll
           ls -la out
