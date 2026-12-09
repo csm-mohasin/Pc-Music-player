@@ -1,0 +1,42 @@
+name: Build CSM Player
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: false
+          install: mingw-w64-x86_64-gcc p7zip curl
+      - name: Download libmpv
+        run: |
+          url=$(curl -s https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/releases/latest | grep browser_download_url | grep 'mpv-dev-x86_64-[0-9]' | cut -d'"' -f4 | head -1)
+          echo "$url"
+          curl -L -o mpv-dev.7z "$url"
+          7z x mpv-dev.7z -ompv -y
+          find mpv -maxdepth 2
+      - name: Compile
+        run: |
+          mkdir out
+          g++ -O2 -s -municode -mwindows -static-libgcc -static-libstdc++ -Impv/include main.cpp -Lmpv -lmpv -lcomdlg32 -lshell32 -luser32 -lgdi32 -o out/CSMPlayer.exe
+          cp "$(find mpv -name 'libmpv*.dll' | head -1)" out/
+          cd out && 7z a ../CSMPlayer.zip *
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CSMPlayer
+          path: CSMPlayer.zip
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: CSMPlayer.zip
