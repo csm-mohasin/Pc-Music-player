@@ -1,12 +1,18 @@
 // CSM Player - lightweight native video player (C++ / Win32 / libmpv)
+#ifndef UNICODE
 #define UNICODE
+#endif
+#ifndef _UNICODE
 #define _UNICODE
+#endif
 #include <windows.h>
 #include <shellapi.h>
 #include <commdlg.h>
 #include <string>
 #include <vector>
 #include <utility>
+#include <cstdlib>
+#include <cstdint>
 #include <mpv/client.h>
 
 static HWND g_hwnd;
@@ -302,7 +308,7 @@ static void onCommand(int id) {
     else if (id == ID_NIGHT) { fNight = !fNight; applyAF(); osd(fNight ? "Night mode ON" : "Night mode OFF"); }
     else if (id == ID_MONO) { fMono = !fMono; applyAF(); osd(fMono ? "Mono ON" : "Mono OFF"); }
     else if (id >= ID_SLEEP && id < ID_SLEEP + 6) startSleep(SLP[id - ID_SLEEP]);
-    else if (id == ID_SLEEP_ADD) { if (sleepEnd) { sleepEnd += 600000; stopSleep(true); sleepEnd = sleepEnd; osd("+10 min"); } else startSleep(10); }
+    else if (id == ID_SLEEP_ADD) { if (sleepEnd) { ULONGLONG e = sleepEnd + 600000; stopSleep(true); sleepEnd = e; osd("+10 min"); } else startSleep(10); }
     else if (id == ID_SLEEP_OFF) { stopSleep(true); osd("Sleep timer off"); }
     else if (id == ID_VIS_ON) {
         visOn = !visOn; applyVis();
