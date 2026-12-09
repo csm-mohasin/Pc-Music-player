@@ -17,7 +17,7 @@ jobs:
         with:
           msystem: MINGW64
           update: false
-          install: mingw-w64-x86_64-gcc p7zip curl
+          install: mingw-w64-x86_64-gcc p7zip curl mingw-w64-x86_64-vulkan-loader
       - name: Download libmpv
         run: |
           url=$(curl -s https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/releases/latest | grep browser_download_url | grep 'mpv-dev-x86_64-[0-9]' | cut -d'"' -f4 | head -1)
@@ -28,8 +28,13 @@ jobs:
       - name: Compile
         run: |
           mkdir out
-          g++ -O2 -s -municode -mwindows -static-libgcc -static-libstdc++ -Impv/include main.cpp -Lmpv -lmpv -lcomdlg32 -lshell32 -luser32 -lgdi32 -o out/CSMPlayer.exe
+          g++ -O2 -s -municode -mwindows -static -Impv/include main.cpp -Lmpv -lmpv -lcomdlg32 -lshell32 -luser32 -lgdi32 -o out/CSMPlayer.exe
           cp "$(find mpv -name 'libmpv*.dll' | head -1)" out/
+          cp /mingw64/bin/libvulkan-1.dll out/vulkan-1.dll
+          ls -la out
+          objdump -p out/CSMPlayer.exe | grep "DLL Name"
+      - name: Package
+        run: |
           cd out && 7z a ../CSMPlayer.zip *
       - uses: actions/upload-artifact@v4
         with:
