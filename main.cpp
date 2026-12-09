@@ -186,7 +186,7 @@ enum { ID_OPEN = 100, ID_SUB, ID_EXIT, ID_TOP, ID_VRESET, ID_SLEEP_OFF, ID_SLEEP
        ID_NORM = 380, ID_NIGHT, ID_MONO, ID_SLEEP = 400,
        ID_VIS_ON = 500, ID_VIS_BARS = 510, ID_VIS_COLOR = 520, ID_VIS_STYLE = 530, ID_VIS_SIZE = 540,
        ID_VIS_PRESET = 550,
-       ID_CMD = 1000 };
+       ID_CSMCMD = 1000 };
 static const double SPEEDS[] = {0.5, 0.75, 1, 1.25, 1.5, 2, 3};
 static const int BASS[] = {0, 6, 12, 18}, TREB[] = {0, 4, 8}, VOLS[] = {100, 150, 200, 300, 400},
                  SLP[] = {10, 20, 30, 45, 60, 90};
@@ -194,7 +194,7 @@ static const int BASS[] = {0, 6, 12, 18}, TREB[] = {0, 4, 8}, VOLS[] = {100, 150
 static void addTbl(HMENU m, const Tbl& t) {
     for (auto& e : t) {
         g_cmds.push_back(e.second);
-        AppendMenuW(m, MF_STRING, ID_CMD + g_cmds.size() - 1, e.first);
+        AppendMenuW(m, MF_STRING, ID_CSMCMD + g_cmds.size() - 1, e.first);
     }
 }
 static HMENU sub(HMENU parent, const wchar_t* name) {
@@ -279,7 +279,7 @@ static void buildMenu(HWND h) {
 }
 
 static void onCommand(int id) {
-    if (id >= ID_CMD) { if (id - ID_CMD < (int)g_cmds.size()) cs(g_cmds[id - ID_CMD].c_str()); return; }
+    if (id >= ID_CSMCMD) { if (id - ID_CSMCMD < (int)g_cmds.size()) cs(g_cmds[id - ID_CSMCMD].c_str()); return; }
     if (id == ID_OPEN) openDialog();
     else if (id == ID_SUB) subDialog();
     else if (id == ID_EXIT) PostMessageW(g_hwnd, WM_CLOSE, 0, 0);
